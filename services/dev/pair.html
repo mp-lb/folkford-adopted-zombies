@@ -1,0 +1,7 @@
+<!doctype html><title>Two players</title><style>body{margin:0;display:flex;height:100vh;background:#0c0e0f}iframe{flex:1;border:0;min-width:0}</style>
+<script>
+// Two linked game windows side by side. Extra options, such as ?lat=100&loss=2&bot, are passed to both.
+const q = location.search.slice(1), room = 'pair-' + Math.random().toString(36).slice(2, 8)
+const add = () => { const f = document.createElement('iframe'); f.allow = 'autoplay; pointer-lock; fullscreen'; f.src = `/?room=${room}&stats&${q}`; document.body.append(f) }
+addEventListener('DOMContentLoaded', () => { add(); setTimeout(add, 1500) })
+</script>

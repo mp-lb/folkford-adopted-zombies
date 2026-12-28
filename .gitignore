@@ -1,0 +1,7 @@
+.DS_Store
+art/build/
+game/.godot/
+dist/
+node_modules/
+*.blend1
+__pycache__/
