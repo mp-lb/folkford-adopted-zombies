@@ -11,9 +11,9 @@ export default async ({ js, sleep, snap, cdp }) => {
     if (f.dead) {
       await sleep(700); await once('killed'); await sleep(2200); await inp({}); const m = await js('window.__stats'); ok('death opens the menu', m.playing === false, m.playing)
       for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, x: 600, y: 200, button: 'left', buttons: 1, clickCount: 1 })
-      await sleep(1500); const n = await js('window.__stats'); ok('a click starts again, healthy', n.playing && !n.fight.dead && n.fight.hp === 100 && n.gun.mag === 30, n.fight); break
+      await sleep(1500); const n = await js('window.__stats'); ok('a click starts again, healthy', n.playing && !n.fight.dead && n.fight.hp === 200 && n.gun.mag === 30, n.fight); break
     }
-    if (f.pressure > .5) await once('pressed'); if (f.hp < 100) await once('wounded')
+    if (f.pressure > .5) await once('pressed'); if (f.hp < 200) await once('wounded')
     if (s.gun.mag < 4 && !s.gun.action) { await inp({ stance: 2 }); await tap('reload'); await sleep(2700); continue }
     const [px, py, pz] = s.pos.match(/-?[\d.]+/g).map(Number), aim = (x, y, z) => { const dx = x - px, dy = y - (py + s.eye), dz = z - pz; return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) } }
     const near = f.foes.filter(q => q[4]).sort((a, b) => Math.hypot(a[0] - px, a[2] - pz) - Math.hypot(b[0] - px, b[2] - pz))[0]; let a

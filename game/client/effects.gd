@@ -1,8 +1,9 @@
 class_name Effects
 extends Node3D
-## Bullet holes, dust, sparks, tracers and spent cases. Everything is pooled.
+## Bullet holes, blood, dust, sparks, tracers and spent cases. Everything is pooled.
 
 const HOLES := 128
+const STAINS := 256  # blood on walls and ground. The oldest makes way
 var sfx: Sfx
 var hole_mat := ShaderMaterial.new()
 var _holes := MultiMeshInstance3D.new()
@@ -10,31 +11,26 @@ var _n := 0
 var _puffs: Array[CPUParticles3D] = []
 var _sparks: Array[CPUParticles3D] = []
 var _p := 0
-var _wounds: Array[CPUParticles3D] = []
-var _w := 0
+var stain_mat := ShaderMaterial.new()
+var _stains := MultiMeshInstance3D.new()
+var _s := 0
+var _mists: Array[CPUParticles3D] = []
+var _m := 0
+var _drops: Array[CPUParticles3D] = []
+var _d := 0
 var _q := 0
 var _tracers: Array[Dictionary] = []
 var _cases: Array[Dictionary] = []
 var _c := 0
 
 func _ready() -> void:
-	var q := QuadMesh.new()
-	q.size = Vector2.ONE * 0.075
-	var m := hole_mat
-	m.shader = load("res://shaders/hole.gdshader"); m.set_shader_parameter("albedo_tex", _hole_tex())
-	q.material = m
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = q; mm.instance_count = HOLES
-	for i in HOLES: mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
-	_holes.multimesh = mm
-	_holes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_holes.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
-	add_child(_holes)
+	_marks(_holes, hole_mat, _hole_tex(), 0.075, HOLES)
+	_marks(_stains, stain_mat, _stain_tex(), 1.0, STAINS)
 	for i in 8:
 		_puffs.append(_burst(12, Color(0.62, 0.60, 0.56, 0.5), 0.10, 1.9, 0.55, -1.2, true))
 		_sparks.append(_burst(9, Color(4.0, 2.2, 0.8), 0.011, 6.5, 0.22, -9.0, false))
-	for i in 4: _wounds.append(_burst(10, Color(0.20, 0.035, 0.03, 0.75), 0.07, 1.7, 0.42, -3.5, true))
+	for i in 10: _mists.append(_burst(20, Color(0.26, 0.025, 0.02, 0.8), 0.10, 2.8, 0.5, -3.5, true))
+	for i in 5: _drops.append(_burst(26, Color(0.22, 0.012, 0.01), 0.022, 4.8, 0.6, -9.8, false))
 	for i in 9:
 		var t := MeshInstance3D.new()
 		var b := BoxMesh.new()
@@ -47,6 +43,40 @@ func _ready() -> void:
 		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(t)
 		_tracers.append({node = t, bullet = {}, from = Vector3.ZERO})
+
+## Many flat marks, drawn in one go. They start out unseen.
+func _marks(to: MultiMeshInstance3D, m: ShaderMaterial, tex: Texture2D, size: float, count: int) -> void:
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * size
+	m.shader = load("res://shaders/hole.gdshader"); m.set_shader_parameter("albedo_tex", tex)
+	q.material = m
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = q; mm.instance_count = count
+	for i in count: mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+	to.multimesh = mm
+	to.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	to.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 60, 400))
+	add_child(to)
+
+## A ragged blot with droplets flung around it.
+static func _stain_tex() -> ImageTexture:
+	var rng := RandomNumberGenerator.new(); rng.seed = 7
+	var blots := []
+	for i in 26:
+		var far := rng.randf_range(0.25, 0.88)
+		blots.append([Vector2.from_angle(rng.randf() * TAU) * far, rng.randf_range(0.03, 0.11) * (1.25 - far)])
+	var im := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	for y in 64:
+		for x in 64:
+			var p := (Vector2(x, y) - Vector2(31.5, 31.5)) / 32.0
+			var a := p.angle()
+			var edge := 0.34 + 0.07 * sin(a * 3.0 + 1.0) + 0.05 * sin(a * 7.0) + 0.04 * sin(a * 13.0 + 2.0)
+			var wet := 1.0 - smoothstep(edge - 0.05, edge + 0.03, p.length())
+			for b in blots: wet = maxf(wet, 1.0 - smoothstep(b[1] * 0.7, b[1] * 1.2, p.distance_to(b[0])))
+			im.set_pixel(x, y, Color(0.24, 0.018, 0.014, wet * 0.9))
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
 
 static func _hole_tex() -> ImageTexture:
 	var im := Image.create(32, 32, false, Image.FORMAT_RGBA8)
@@ -100,11 +130,46 @@ func impact(at: Vector3, n: Vector3, metal: bool, mark := true) -> void:
 	e.look_at_from_position(at + n * 0.02, at + n, up)
 	e.restart()
 
-func wound(at: Vector3, n: Vector3) -> void:
-	var e := _wounds[_w]
-	_w = (_w + 1) % _wounds.size()
-	e.look_at_from_position(at, at + n, Vector3.UP if absf(n.y) < 0.95 else Vector3.RIGHT)
+## Blood from where a bullet went in, more of it out of the far side, and stains on whatever is behind and below.
+## Without a direction nothing is stained.
+func wound(at: Vector3, n: Vector3, along := Vector3.ZERO, deadly := false) -> void:
+	_spray(_mists[_m], at, n); _m = (_m + 1) % _mists.size()
+	var out := along if along else -n
+	_spray(_mists[_m], at + out * 0.25, out); _m = (_m + 1) % _mists.size()
+	_spray(_drops[_d], at + out * 0.25, out); _d = (_d + 1) % _drops.size()
+	if not along: return
+	for i in 9 if deadly else 5:
+		var to := (along + Vector3(randfn(0, 0.22), randfn(-0.10, 0.20), randfn(0, 0.22))).normalized() * 4.5
+		_stain(at, to, randf_range(0.14, 0.60 if deadly else 0.42))
+	for i in 5 if deadly else 3:
+		_stain(at, Vector3(randfn(0, 0.3), -1.0, randfn(0, 0.3)) * 2.5, randf_range(0.10, 0.45 if deadly else 0.28))
+
+func _spray(e: CPUParticles3D, at: Vector3, to: Vector3) -> void:
+	e.look_at_from_position(at, at + to, Vector3.UP if absf(to.y) < 0.95 else Vector3.RIGHT)
 	e.restart()
+
+func _stain(from: Vector3, way: Vector3, size: float) -> void:
+	var space := get_world_3d().direct_space_state
+	var r := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + way, Yard.SHOTS))
+	if not r or r.normal == Vector3.ZERO: return
+	var n: Vector3 = r.normal
+	var b := Basis.looking_at(-n, Vector3.UP if absf(n.y) < 0.95 else Vector3.RIGHT).rotated(n, randf() * TAU)
+	# Nothing may hang in the air past an edge: smaller, or not at all.
+	for t in 3:
+		var held := true
+		for c in [Vector3(1, 1, 0), Vector3(-1, 1, 0), Vector3(1, -1, 0), Vector3(-1, -1, 0)]:
+			var p: Vector3 = r.position + b * c * size * 0.42
+			if space.intersect_ray(PhysicsRayQueryParameters3D.create(p + n * 0.04, p - n * 0.04, Yard.SHOTS)).is_empty(): held = false; break
+		if held:
+			_stains.multimesh.set_instance_transform(_s, Transform3D(b.scaled(Vector3.ONE * size), r.position + n * 0.006))
+			_s = (_s + 1) % STAINS
+			return
+		size *= 0.5
+
+## For a new place, where the old stains would hang in the air.
+func clean() -> void:
+	for i in STAINS: _stains.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+	_s = 0
 
 func tracer(bullet: Dictionary, from: Vector3) -> void:
 	for t in _tracers:
@@ -115,12 +180,14 @@ func tracer(bullet: Dictionary, from: Vector3) -> void:
 func warm(cam: Camera3D) -> void:
 	var at := cam.global_transform * Vector3(0, 0, -1.5)
 	for metal in [true, false]: impact(at, cam.global_basis.z, metal, metal)
+	_stains.multimesh.set_instance_transform(0, Transform3D(cam.global_basis.scaled(Vector3.ONE * 0.1), at))
 	for t in _tracers: t.node.position = at; t.node.visible = true; t.node.scale = Vector3.ONE * 0.1
 
 func cool() -> void:
 	for t in _tracers: t.node.visible = false
 	_holes.multimesh.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 	_n = 0
+	clean()
 
 func eject(xf: Transform3D, vel: Vector3, mesh: Mesh, mat: Material) -> void:
 	if _cases.size() < 24:

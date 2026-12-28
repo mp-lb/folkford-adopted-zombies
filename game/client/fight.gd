@@ -12,7 +12,7 @@ var body: CharacterBody3D
 var hud: Hud
 var yard: Yard
 var squad: Squad
-var hp := 100.0
+var hp := Kit.HEALTH
 var dead := false
 var finished := false
 var kit := Kit.new()
@@ -69,13 +69,14 @@ func restart() -> void:
 	yard = _make(); add_child(yard)
 	yard.build(fixed_seed if fixed_seed else randi())
 	_draw_yard()
+	shooter.fx.clean()
 	squad = Squad.new(yard); add_child(squad)
 	squad.fired.connect(_fired); squad.called.connect(_called)
 	squad.fell.connect(func(_f): kills += 1)
 	squad.joined.connect(func(w): if w is Foe: _show(w)
 	else: _show_drone(w))
 	squad.bullets.hit.connect(_theirs); squad.bullets.flew.connect(_near)
-	hp = 100.0; dead = false; finished = false; pressure = 0.0; round_ = first_patrol - 1; kills = 0; pain = 0.0; _next = 3.0; _secs = 0.0; _shots = shooter.shots; _from = _shots
+	hp = Kit.HEALTH; dead = false; finished = false; pressure = 0.0; round_ = first_patrol - 1; kills = 0; pain = 0.0; _next = 3.0; _secs = 0.0; _shots = shooter.shots; _from = _shots
 	shooter.rifle = Rifle.new()
 	fit()
 	body.position = yard.start; body.velocity = Vector3.ZERO
@@ -119,8 +120,8 @@ func tick(eye: Vector3, stance: int, use: bool, dt: float) -> void:
 	squad.tick(p, dt)
 	_time("squad", t0)
 	pressure = maxf(pressure - dt * 0.30, 0.0); pain = maxf(pain - dt * 0.9, 0.0); _radio -= dt
-	shooter.pressure = pressure + (1.0 - hp / 100.0) * 0.5
-	if use and not dead and hp < 100.0 and shooter.near_supply.call(): hp = 100.0; shooter.sfx.play("bandage"); hud.say("Wounds dressed, magazines topped up")
+	shooter.pressure = pressure + (1.0 - hp / Kit.HEALTH) * 0.5
+	if use and not dead and hp < Kit.HEALTH and shooter.near_supply.call(): hp = Kit.HEALTH; shooter.sfx.play("bandage"); hud.say("Wounds dressed, magazines topped up")
 	t0 = Time.get_ticks_usec()
 	_direct(p, use, dt)
 	_time("director", t0)
@@ -161,7 +162,7 @@ func _mine(c: Object, at: Vector3, n: Vector3, v: Vector3) -> void:
 	if c.has_meta("foe"):
 		var f: Foe = c.get_meta("foe")
 		f.hurt(shooter.bullets.last_shape, body.position, at, v.normalized() * PUSH)
-		shooter.fx.wound(at, n); shooter.sfx.play_at("flesh", at, 1.0)
+		shooter.fx.wound(at, n, v.normalized(), not f.alive()); shooter.sfx.play_at("flesh", at, 1.0)
 		_cleared()
 	elif c.has_meta("sentry"):
 		c.get_meta("sentry").hurt(shooter.bullets.last_shape)
@@ -196,7 +197,7 @@ func _near(a: Vector3, b: Vector3, bullet: Dictionary) -> void:
 func _hurt(by: float, from: Vector3) -> void:
 	if dead or finished: return
 	by = kit.wound(by, by > 60.0)
-	hp = maxf(hp - by, 58.0) if safe else hp - by; pain = 1.0; pressure = minf(pressure + 0.4, 1.0)
+	hp = maxf(hp - by, Kit.HEALTH * 0.58) if safe else hp - by; pain = 1.0; pressure = minf(pressure + 0.4, 1.0)
 	shooter.sfx.play("hurt", 0.0)
 	# The blow turns the view away from where it came from, which is also the only pointer to the shooter.
 	var side := signf((shooter.cam.global_basis.inverse() * (from - body.position)).x)
@@ -227,7 +228,7 @@ func _process(dt: float) -> void:
 	elif _frames == 14: for n in _warm: if not _in_use(n): n.visible = false
 	for v in _views: v.update(dt)
 	for d in _drones: if d.scout: d.update(dt)
-	hud.wounds(1.0 - hp / 100.0, pain, pressure)
+	hud.wounds(1.0 - hp / Kit.HEALTH, pain, pressure)
 
 func _in_use(n: Node3D) -> bool: return n is ScoutView and n.scout or n is FoeView and n in _views
 

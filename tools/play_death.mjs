@@ -9,6 +9,6 @@ export default async ({ js, sleep, snap, cdp }) => {
   for (let i = 0; i < 120 && !(s = await stats()).fight.dead; i++) await sleep(500)
   ok('standing still gets you killed', s.fight.dead, s.fight); await sleep(2600); s = await stats(); ok('the report opens', !s.playing); if (process.env.OUT) await snap(`${process.env.OUT}/death.png`)
   ok('the next loadout is what you started with', s.fight.points === 1 && s.fight.have.vest === 1, s.fight)
-  await click(500, H - 60); await sleep(900); s = await stats(); ok('a click tries again', s.playing && s.fight.hp === 100 && s.mission.leg === 0, s.mission); ok('it remembers the way you came: a sentry waits', s.mission.sentries.length === 1, s.mission.sentries)
+  await click(500, H - 60); await sleep(900); s = await stats(); ok('a click tries again', s.playing && s.fight.hp === 200 && s.mission.leg === 0, s.mission); ok('it remembers the way you came: a sentry waits', s.mission.sentries.length === 1, s.mission.sentries)
   console.log(bad ? `FAILED ${bad}` : 'ALL PASSED')
 }

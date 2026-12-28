@@ -2,6 +2,7 @@ class_name Kit
 extends RefCounted
 ## What supply points buy. Points are earned by reaching objectives and cutting junction boxes.
 
+const HEALTH := 200.0  # the player's, unhurt. A body hit takes 42, a head hit 75
 const ITEMS := [
 	{id = "vest", name = "Plate vest", cost = 3, note = "Body hits hurt about a third less"},
 	{id = "quiet", name = "Suppressor", cost = 3, note = "Shots carry 30 m, not 90 m"},

@@ -20,7 +20,7 @@ func _fight(s: int) -> Dictionary:
 	var sq := Squad.new(y); root.add_child(sq)
 	var me := PlayerMotor.make_body(); root.add_child(me); me.position = y.start
 	var mine := Ballistics.new(); root.add_child(mine)
-	var st := {hp = 100.0, hits = 0, near = 0, shots = 0, marked = 0, calls = {}}
+	var st := {hp = Kit.HEALTH, hits = 0, near = 0, shots = 0, marked = 0, calls = {}}
 	sq.bullets.hit.connect(func(c, _a, _n, _v): if c == me: st.hits += 1; st.hp -= 42.0)
 	sq.bullets.flew.connect(func(a, b, _k): if Geometry3D.get_closest_point_to_segment(me.position + Vector3.UP * 1.5, a, b).distance_to(me.position + Vector3.UP * 1.5) < 1.2: st.near += 1)
 	sq.fired.connect(func(_f, _a, _d): st.shots += 1)

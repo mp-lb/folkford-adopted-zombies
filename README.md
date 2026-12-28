@@ -75,6 +75,8 @@ With the server running: `node tools/browser_test.mjs URL [seconds] [cpu slowdow
 | Rifle jumps too much or too little | `up` and `side` in `_fire` | `game/client/shooter.gd` |
 | Dying soldiers thrown too far or too little | `PUSH` | `game/client/fight.gd` |
 | Bodies too stiff or too loose | `SWINGS`, `HINGES` and `angular_damp` | `game/client/ragdoll.gd` |
+| You die too soon or too late | `HEALTH` | `game/core/kit.gd` |
+| Too much or too little blood | `wound`, and `_mists` and `_drops` in `_ready` | `game/client/effects.gd` |
 | Soldiers too accurate | `err` in `_shoot` | `game/core/foe.gd` |
 | Soldiers notice you too soon | `k` in `_sense` | `game/core/foe.gd` |
 | Too many shoot at once | `squad.shooters` in `_send` | `game/client/fight.gd` |

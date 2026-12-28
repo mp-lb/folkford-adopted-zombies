@@ -49,7 +49,7 @@ func _play(s: int) -> Dictionary:
 	var op := Operation.new(m, sq, kit)
 	var me := PlayerMotor.make_body(); root.add_child(me); me.position = m.start
 	var mine := Ballistics.new(); root.add_child(mine)
-	var st := {hp = 100.0, hits = 0, by_gun = 0, said = [], events = [], legs = []}
+	var st := {hp = Kit.HEALTH, hits = 0, by_gun = 0, said = [], events = [], legs = []}
 	sq.bullets.hit.connect(func(c, _a, _n, _v): if c == me:
 		st.hits += 1; st.hp -= kit.wound(42.0, false)
 		if not sq.bullets.last.has("foe"): st.by_gun += 1)
@@ -103,7 +103,7 @@ func _play(s: int) -> Dictionary:
 		else: engaged = maxf(engaged - DT, 0.0)
 		if not spot:
 			var want: Vector3 = op.target.at if op.target else Vector3(-12, 0, -99)
-			if not (st.hp < 70.0 or op.leg == 1 and not shopped and kit.points > 2): resupply = false
+			if not (st.hp < Kit.HEALTH * 0.7 or op.leg == 1 and not shopped and kit.points > 2): resupply = false
 			elif me.position.distance_to(m.crates[1]) < 22.0: resupply = true  # and stay decided
 			if resupply: want = m.crates[1]
 			else:
@@ -131,12 +131,12 @@ func _play(s: int) -> Dictionary:
 			to.y = 0.0
 			if to.length() > 0.25: c.yaw = atan2(-to.x, -to.z); c.move = Vector2(0, 1)
 			c.buttons = 0 if up else PlayerMotor.CROUCH
-		if st.hp < 60.0 and quiet > 1.0 and kit.count("dressing") and dress <= 0.0: dress = 2.5
+		if st.hp < Kit.HEALTH * 0.6 and quiet > 1.0 and kit.count("dressing") and dress <= 0.0: dress = 2.5
 		if dress > 0.0:
 			dress -= DT
-			if dress <= 0.0: kit.have.dressing -= 1; st.hp = minf(st.hp + 50.0, 100.0)
-		for k in m.crates: if k.distance_to(me.position) < 1.9 and (st.hp < 100.0 or not shopped and kit.points > 2) and quiet > 1.0:
-			st.hp = 100.0; goal = Vector3.INF
+			if dress <= 0.0: kit.have.dressing -= 1; st.hp = minf(st.hp + Kit.HEALTH * 0.5, Kit.HEALTH)
+		for k in m.crates: if k.distance_to(me.position) < 1.9 and (st.hp < Kit.HEALTH or not shopped and kit.points > 2) and quiet > 1.0:
+			st.hp = Kit.HEALTH; goal = Vector3.INF
 			if k == m.crates[1] and op.leg > 0:
 				shopped = true
 				for id in ["dressing", "dressing", "dressing", "jammer"]: kit.buy(id)

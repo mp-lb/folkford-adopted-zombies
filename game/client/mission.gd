@@ -65,7 +65,7 @@ func _draw_yard() -> void:
 	Fitted.fit(yard)
 	city = City.new(); yard.add_child(city)
 	city.dress(yard, yard.rng.seed)
-	city.light_up(Soldier._mats.values() + shooter.view.materials() + [shooter.fx.hole_mat])
+	city.light_up(Soldier._mats.values() + shooter.view.materials() + [shooter.fx.hole_mat, shooter.fx.stain_mat])
 	_glows = city.glows
 	life = Life.new(yard, city, shooter.sfx, yard.rng.seed); yard.add_child(life)
 	shooter.sfx.underfoot = life.underfoot
@@ -98,7 +98,7 @@ func _direct(p: Dictionary, use: bool, dt: float) -> void:
 	if _dressing > 0.0:
 		_dressing -= dt
 		if p.speed > 4.0: _dressing = 0.0; hud.say("Stopped dressing")
-		elif _dressing <= 0.0: _dressing = 0.0; kit.have.dressing -= 1; hp = minf(hp + 50.0, 100.0); hud.say("Wounds dressed. %d left" % kit.count("dressing"))
+		elif _dressing <= 0.0: _dressing = 0.0; kit.have.dressing -= 1; hp = minf(hp + Kit.HEALTH * 0.5, Kit.HEALTH); hud.say("Wounds dressed. %d left" % kit.count("dressing"))
 	op.tick(p, hold and _dressing <= 0.0, dt)
 	if use and shooter.near_supply.call() and Kit.ITEMS.any(func(i): return kit.room(i)): shop.emit()
 	shooter.busy = _dressing > 0.0 or not op.holding.is_empty()
@@ -110,11 +110,11 @@ func _direct(p: Dictionary, use: bool, dt: float) -> void:
 	elif op.holding: hud.prompt("", op.held / Operation.HOLD[op.holding.kind])
 	elif site: hud.prompt(PROMPT[site.kind])
 	elif op.leg == 2: hud.prompt("%d" % ceili(op.fuse))
-	elif hp < 60.0 and kit.count("dressing"): hud.prompt("H  dress wounds")
+	elif hp < Kit.HEALTH * 0.6 and kit.count("dressing"): hud.prompt("H  dress wounds")
 	else: hud.prompt("")
 
 func dress(asked: bool) -> void:
-	if not asked or dead or _dressing > 0.0 or hp >= 100.0: return
+	if not asked or dead or _dressing > 0.0 or hp >= Kit.HEALTH: return
 	if kit.count("dressing") == 0: hud.say("No dressings left"); return
 	_dressing = DRESS; shooter.sfx.play("bandage")
 

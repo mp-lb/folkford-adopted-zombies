@@ -38,7 +38,7 @@ export default async ({ js, sleep, snap, cdp }) => {
   if (froze?.hidden) console.log('RUN VOID: the browser hid the page and stopped drawing (display off, or lid closed). Run it again.')
   ok('the game never froze', !froze, froze)
   if (!FROM) ok('a junction box can be cut', m.cut[0], m.cut); ok('the relay can be cut', m.leg >= 1); if (FROM < 2 && TO > 1) { ok('supplies open at the crate', shop); ok('the charge can be planted', m.leg >= 2) } if (TO > 3) { ok('the core can be destroyed', m.leg >= 3); ok('the player can get out', m.finished, m); ok('the network answered twice', m.counters.length === 2 && m.counters.flat().length >= 3, m.counters) }
-  if (m.finished) { await sleep(2000); await once('report'); s = await stats(); ok('a report follows', !s.playing); await click(500, H - 60); await sleep(1200); s = await stats(); ok('a click starts a new district', s.playing && s.mission.leg === 0 && s.fight.hp === 100, s.mission) }
+  if (m.finished) { await sleep(2000); await once('report'); s = await stats(); ok('a report follows', !s.playing); await click(500, H - 60); await sleep(1200); s = await stats(); ok('a click starts a new district', s.playing && s.mission.leg === 0 && s.fight.hp === 200, s.mission) }
   const dips = lows.filter(v => v < 55).length / lows.length; if (!OUT) ok('runs at 60 fps: under 3% of moments dip, none past 50 ms', dips < .03 && frames.at(-1) < 50, [dips, frames.at(-1)])
   console.log(bad ? `FAILED ${bad}` : 'ALL PASSED')
 }
