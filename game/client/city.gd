@@ -45,6 +45,8 @@ var _to_sun: Vector3
 var _cast: Array[MeshInstance3D] = []  # everything whose shadow the sun map holds
 var _solid := []  # plain boxes inside the buildings, so that no light gets through them
 var _shades := SurfaceTool.new()  # the shapes that cast the shadows of cars, all in one mesh
+var stalls: Array[Stall] = []
+var _twins := {}  # model: its copy in the sun's picture
 var _edge := []  # side, from, to, height of each building at the edge
 
 static func _mat(mat: String, atlas := "", paint := Color.WHITE) -> Material:
@@ -228,6 +230,7 @@ func _piece(p: Dictionary) -> void:
 	var indoors: bool = n in ["counter", "shelf"] or _d.houses.any(func(h): return absf(h.at.x - p.at.x) < 5.5 and absf(h.at.z - p.at.z) < 5.7)
 	var mi := put(n, p.at, m[1], 28.0 if indoors else 62.0 if p.at.z < -98.0 else 80.0 if absf(p.at.x) > 7.0 else 0.0)
 	if n.begins_with("car_"): _car(mi, n); return
+	if n == "stall": stalls.append(Stall.new(p, mi)); add_child(stalls[-1]); stalls[-1].fell.connect(_fell.bind(mi))
 	if indoors: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if n == "container": _paint = (_paint + _rng.randi_range(1, 4)) % 5; _painted(mi, n, PAINT[_paint])
 
@@ -424,8 +427,13 @@ func _shine() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var twin := MeshInstance3D.new()
 		twin.mesh = mi.mesh; twin.transform = mi.transform; twin.material_override = ink
-		_sun.add_child(twin)
+		_sun.add_child(twin); _twins[mi] = twin
 	_cast.clear()
+
+## A stall came down: its model is never shown again, and the sun's picture is drawn once more without it.
+func _fell(_s: Stall, mi: MeshInstance3D) -> void:
+	_things = _things.filter(func(t): return t[0] != mi)
+	_twins[mi].visible = false; _sun.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 ## Lettering uses a built-in material that cannot read the sun map, so each board is wholly in the sun or wholly out of it.
 func sign_light(l: Label3D) -> void:

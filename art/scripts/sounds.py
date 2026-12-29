@@ -61,3 +61,8 @@ while k < .9: add(z, noise(.05, 1800, 12000, R.uniform(.003, .012)), k, R.unifor
 save('sparks', z + band(R.standard_normal(SR), 90, 130) * .25 + np.sin(2 * np.pi * 100 * T(1.)) * .15, .4, .05); save('done', tone(.5, ((880, .7), (1760, .2)), .12), .4)
 for v in range(2): save(f'hush{v}', seq(.5, [(0, noise(.3, 250, 2600, .018), 1.), (0, noise(.3, 60, 420, .03), .9), (.034, click(M1, .010), .35), (.02, scrape(.2, 2000, 8000), .08)]), .55)
 save('servo', seq(.6, [(0, (2 * ((T(.55) * np.interp(T(.55), [0, .1, .45, .55], [180, 420, 420, 200])) % 1) - 1) * np.sin(np.linspace(0, np.pi, len(T(.55)))) * .5, .5), (.0, scrape(.5, 1500, 6000), .2)]), .3); save('barrier', seq(1.4, [(0, scrape(.9, 60, 900), 1.), (.85, noise(.5, 40, 500, .07), 1.6), (.86, click(M2, .05, 1., 200, 3000, .4), .5)]), .8)
+# Market stalls: a bullet through a board, and the whole thing coming down. Numbers of their own again
+R = np.random.default_rng(23)
+def board(f, s=.3, dec=.022): return ring(s, [(f, .8, 1), (f * 2.3, .5, .6), (f * 4.1, .3, .35)], dec) + noise(s, 300, 3500, dec * .6) * .8
+for v in range(3): f = R.uniform(250, 380); save(f'wood{v}', seq(.4, [(0, noise(.1, 900, 9000, .005), 1.2), (.001, board(f), 1.), (.018, noise(.15, 1500, 8000, .012), .4), (.05, scrape(.2, 1500, 7000), .08)]), .6)
+save('crash', seq(1.8, [(0, noise(.2, 500, 7000, .025), 1.1), (0, scrape(.7, 300, 3000), .3)] + [(.05 + 1.25 * R.random() ** 1.7, board(R.uniform(130, 420), .35, R.uniform(.02, .04)), R.uniform(.3, 1.)) for _ in range(26)] + [(.35, noise(.5, 60, 500, .06), 1.2), (.3, scrape(1.2, 800, 5000), .12)]), .85, .3)

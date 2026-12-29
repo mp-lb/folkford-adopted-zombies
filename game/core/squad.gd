@@ -110,6 +110,9 @@ func lost(f: Foe) -> void:
 
 # --- Permission to act
 
+## Cover was shot to pieces: whoever hid there needs another place.
+func bared(gone: Array[Dictionary]) -> void: for c in gone: if c.by: _orders[c.by] = true
+
 func may_peek(f: Foe) -> bool:
 	if known.age > 25.0: return true
 	return alive().filter(func(m): return m.peek).size() < shooters + 1

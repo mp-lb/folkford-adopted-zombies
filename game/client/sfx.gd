@@ -3,7 +3,7 @@ extends Node3D
 ## A small pool of players. World sounds arrive late by the speed of sound.
 
 const DIR := "res://content/audio/"
-const VARIANTS := {shot = 4, step = 4, steel = 3, impact = 3, casing = 3, crack = 3, flesh = 3, radio = 6, hush = 2, tile = 4, grit = 4, crow = 2, coo = 2, wings = 2, dog = 2, faraway = 2, speaker = 2, creak = 3, flap = 3, drip = 3, paper = 2}
+const VARIANTS := {shot = 4, step = 4, steel = 3, impact = 3, casing = 3, crack = 3, flesh = 3, radio = 6, hush = 2, tile = 4, grit = 4, crow = 2, coo = 2, wings = 2, dog = 2, faraway = 2, speaker = 2, creak = 3, flap = 3, drip = 3, paper = 2, wood = 3}
 const LOOPS := ["bed_wind", "bed_city", "bed_room", "hum_net", "hum_box", "hum_lamp", "clock", "radio_song"]
 static var _cache := {}
 var underfoot := func(_at: Vector3) -> String: return "step"  # a map can say what the ground is made of
@@ -14,7 +14,7 @@ var _last := {}
 var _i := 0
 var _j := 0
 
-const SINGLE := ["dry", "selector", "mag_out", "mag_in", "bolt", "cloth", "pouch", "raise", "popup", "beep", "breath", "hurt", "fall", "lock", "marked", "bandage", "chime", "boom", "sparks", "done", "servo", "barrier"]
+const SINGLE := ["dry", "selector", "mag_out", "mag_in", "bolt", "cloth", "pouch", "raise", "popup", "beep", "breath", "hurt", "fall", "lock", "marked", "bandage", "chime", "boom", "sparks", "done", "servo", "barrier", "crash"]
 
 func _ready() -> void:
 	# Load and decode everything now. The first use of a sound would otherwise cost a frame.

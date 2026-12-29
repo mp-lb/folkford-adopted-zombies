@@ -135,5 +135,6 @@ func _on_hit(c: Object, at: Vector3, n: Vector3, v: Vector3) -> void:
 	if c.has_meta("foe"): hit.emit(c, at, n, v); return
 	var target := c is Target or c.has_meta("scout")
 	fx.impact(at, n, target and (c is not Target or c.steel), not target)
-	if not target: sfx.play_at("impact", at, 1.0)
+	if c.has_meta("stall"): fx.splinter(at, n)
+	if not target: sfx.play_at("wood" if c.has_meta("stall") else "impact", at, 1.0)
 	hit.emit(c, at, n, v)

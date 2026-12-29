@@ -11,6 +11,10 @@ var _n := 0
 var _puffs: Array[CPUParticles3D] = []
 var _sparks: Array[CPUParticles3D] = []
 var _p := 0
+var _chips: Array[CPUParticles3D] = []
+var _k := 0
+var _hole_at := PackedVector3Array()
+var _stain_at := PackedVector3Array()
 var stain_mat := ShaderMaterial.new()
 var _stains := MultiMeshInstance3D.new()
 var _s := 0
@@ -29,6 +33,8 @@ func _ready() -> void:
 	for i in 8:
 		_puffs.append(_burst(12, Color(0.62, 0.60, 0.56, 0.5), 0.10, 1.9, 0.55, -1.2, true))
 		_sparks.append(_burst(9, Color(4.0, 2.2, 0.8), 0.011, 6.5, 0.22, -9.0, false))
+	for i in 5: _chips.append(_burst(14, Color(0.40, 0.31, 0.21), 0.028, 4.2, 0.7, -9.8, false))
+	_hole_at.resize(HOLES); _hole_at.fill(Vector3.INF); _stain_at.resize(STAINS); _stain_at.fill(Vector3.INF)
 	for i in 10: _mists.append(_burst(20, Color(0.26, 0.025, 0.02, 0.8), 0.10, 2.8, 0.5, -3.5, true))
 	for i in 5: _drops.append(_burst(26, Color(0.22, 0.012, 0.01), 0.022, 4.8, 0.6, -9.8, false))
 	for i in 9:
@@ -122,13 +128,23 @@ func impact(at: Vector3, n: Vector3, metal: bool, mark := true) -> void:
 	var up := Vector3.UP if absf(n.y) < 0.95 else Vector3.RIGHT
 	if mark:
 		var b := Basis.looking_at(-n, up).rotated(n, randf() * TAU).scaled(Vector3.ONE * randf_range(0.8, 1.25))
-		_holes.multimesh.set_instance_transform(_n, Transform3D(b, at + n * 0.004))
+		_holes.multimesh.set_instance_transform(_n, Transform3D(b, at + n * 0.004)); _hole_at[_n] = at
 		_n = (_n + 1) % HOLES
 	var e: CPUParticles3D
 	if metal: e = _sparks[_q]; _q = (_q + 1) % _sparks.size()
 	else: e = _puffs[_p]; _p = (_p + 1) % _puffs.size()
 	e.look_at_from_position(at + n * 0.02, at + n, up)
 	e.restart()
+
+## Bits of wood that fly from where a bullet struck.
+func splinter(at: Vector3, n: Vector3) -> void: _spray(_chips[_k], at, n); _k = (_k + 1) % _chips.size()
+
+## Removes the marks in a box, because what they were on has gone.
+func lift(place: Transform3D, box: AABB) -> void:
+	var back := place.affine_inverse()
+	for m in [[_holes, _hole_at], [_stains, _stain_at]]:
+		for i in m[1].size():
+			if m[1][i] != Vector3.INF and box.has_point(back * m[1][i]): m[0].multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 
 ## Blood from where a bullet went in, more of it out of the far side, and stains on whatever is behind and below.
 ## Without a direction nothing is stained.
@@ -161,7 +177,7 @@ func _stain(from: Vector3, way: Vector3, size: float) -> void:
 			var p: Vector3 = r.position + b * c * size * 0.42
 			if space.intersect_ray(PhysicsRayQueryParameters3D.create(p + n * 0.04, p - n * 0.04, Yard.SHOTS)).is_empty(): held = false; break
 		if held:
-			_stains.multimesh.set_instance_transform(_s, Transform3D(b.scaled(Vector3.ONE * size), r.position + n * 0.006))
+			_stains.multimesh.set_instance_transform(_s, Transform3D(b.scaled(Vector3.ONE * size), r.position + n * 0.006)); _stain_at[_s] = r.position
 			_s = (_s + 1) % STAINS
 			return
 		size *= 0.5
@@ -179,6 +195,7 @@ func tracer(bullet: Dictionary, from: Vector3) -> void:
 ## Draws one of everything in view, so the browser compiles the shaders before the first shot needs them.
 func warm(cam: Camera3D) -> void:
 	var at := cam.global_transform * Vector3(0, 0, -1.5)
+	splinter(at, cam.global_basis.z)
 	for metal in [true, false]: impact(at, cam.global_basis.z, metal, metal)
 	_stains.multimesh.set_instance_transform(0, Transform3D(cam.global_basis.scaled(Vector3.ONE * 0.1), at))
 	for t in _tracers: t.node.position = at; t.node.visible = true; t.node.scale = Vector3.ONE * 0.1

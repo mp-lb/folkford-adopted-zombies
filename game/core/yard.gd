@@ -156,6 +156,22 @@ func _block(b: Dictionary) -> void:
 		for x in range(lo.x, hi.x + 1):
 			if r.has_point(grid.get_point_position(Vector2i(x, y))): grid.set_point_solid(Vector2i(x, y))
 
+## Takes a piece out of the way: people walk where it stood. Returns the cover points that are gone.
+func remove(p: Dictionary) -> Array[Dictionary]:
+	var gone: Array[Dictionary] = []
+	for i in range(p.from, p.to):
+		var b := boxes[i]
+		b.gone = true; b.body.collision_layer = 0; b.body.queue_free()
+		var r := Rect2(b.at.x - b.size.x / 2, b.at.z - b.size.z / 2, b.size.x, b.size.z)
+		var lo := cell(Vector3(r.position.x - 0.34, 0, r.position.y - 0.34))
+		var hi := cell(Vector3(r.end.x + 0.34, 0, r.end.y + 0.34))
+		for y in range(lo.y, hi.y + 1): for x in range(lo.x, hi.x + 1): grid.set_point_solid(Vector2i(x, y), false)
+		for o in boxes:
+			if not o.has("gone") and Rect2(o.at.x - o.size.x / 2, o.at.z - o.size.z / 2, o.size.x, o.size.z).intersects(r.grow(1.4)): _block(o)
+		gone.append_array(covers.filter(func(c): return r.grow(0.7).has_point(Vector2(c.at.x, c.at.z))))
+	covers = covers.filter(func(c): return c not in gone)
+	return gone
+
 func cell(p: Vector3) -> Vector2i:
 	return Vector2i(((Vector2(p.x, p.z) - Vector2(-half, far)) / CELL).floor()).clamp(Vector2i.ZERO, grid.region.size - Vector2i.ONE)
 

@@ -83,6 +83,19 @@ func _letters(text: String, at: Vector3, turn: float, size: float, ink: Color) -
 	l.position = at; l.rotation.y = turn; l.visibility_range_end = 70.0; yard.add_child(l)
 	city.sign_light(l)
 
+func _mine(c: Object, at: Vector3, n: Vector3, v: Vector3) -> void: super(c, at, n, v); _splinter(c, at, v)
+func _theirs(c: Object, at: Vector3, n: Vector3, v: Vector3) -> void: super(c, at, n, v); _splinter(c, at, v)
+
+## Bullets take market stalls apart, no matter whose they are.
+func _splinter(c: Object, at: Vector3, v: Vector3) -> void:
+	if not c.has_meta("stall"): return
+	var s: Stall = c.get_meta("stall")
+	for b in s.hit(at, v.normalized()): shooter.fx.lift(s.transform, b)
+	if not s.broken: return
+	squad.bared(yard.remove(s.piece))
+	shooter.sfx.play_at("crash", s.position + Vector3.UP * 0.7, 5.0)
+	for i in 5: shooter.fx.impact(s.transform * Vector3(-0.9 + i * 0.45, randf_range(0.2, 1.2), 0), Vector3.UP, false, false)
+
 func _direct(p: Dictionary, use: bool, dt: float) -> void:
 	if not _begun:
 		_begun = true
@@ -171,7 +184,13 @@ func _raise(b: Dictionary) -> void:
 	shooter.sfx.play_at("barrier", b.at, 6.0)
 
 func _in_use(n: Node3D) -> bool: return n is SentryView and n.sentry or super(n)
-func _samples() -> Array[Node3D]: return [_pool[0], _drones[0], _guns[0], _lettering()]
+func _samples() -> Array[Node3D]: return [_pool[0], _drones[0], _guns[0], _lettering(), _plank()]
+
+## A piece of a stall that casts a moving shadow, which nothing else made of these materials does.
+func _plank() -> Node3D:
+	var n := MeshInstance3D.new()
+	n.mesh = City._kit.stall.mesh; n.scale = Vector3.ONE * 0.3; add_child(n)
+	return n
 
 ## Both kinds of lettering, drawn once while loading. Otherwise the first shop board in sight costs two frames.
 func _lettering() -> Node3D:
@@ -204,7 +223,7 @@ func _process(dt: float) -> void:
 ## For automated tests.
 func report() -> Dictionary:
 	return {leg = op.leg, goal = op.goal, target = [op.target.at.x, op.target.at.z] if op.target else null, held = snappedf(op.held, 0.1), counters = op.counters.map(func(l): return l.map(func(c): return c.what)), closed = (yard as District).closed,
-		sentries = op.sentries.filter(func(s): return s.on).map(func(s): return [s.pos.x, s.eye().y, s.pos.z, int(squad.clear(shooter.cam.global_position, s.eye()))]), finished = finished, junctions = (yard as District).junctions.map(func(j): return [j.at.x, j.at.z]), cut = op.cut, crate = [yard.crates[1].x, yard.crates[1].z], dressing = kit.count("dressing"), life = life.report(), secs = snappedf(op.secs, 0.1)}
+		sentries = op.sentries.filter(func(s): return s.on).map(func(s): return [s.pos.x, s.eye().y, s.pos.z, int(squad.clear(shooter.cam.global_position, s.eye()))]), finished = finished, junctions = (yard as District).junctions.map(func(j): return [j.at.x, j.at.z]), cut = op.cut, crate = [yard.crates[1].x, yard.crates[1].z], dressing = kit.count("dressing"), life = life.report(), stalls = city.stalls.map(func(s): return [s.position.x, s.position.z, s.hits, s.broken]), secs = snappedf(op.secs, 0.1)}
 
 ## Sound check: the town with nobody in it.
 func empty() -> void: _begun = true

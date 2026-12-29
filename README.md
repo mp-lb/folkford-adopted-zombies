@@ -46,6 +46,7 @@ The cars share a colour sheet, kept in `carkit/sheet`. Only a changed colour or 
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game -s tests/sightlines.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path game -s tests/hits.gd  # bullets stop where things are drawn
 /Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path game -s tests/ragdoll.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path game -s tests/stalls.gd
 ```
 This simulates 24 fights without graphics and checks that they differ:
 ```bash
@@ -82,6 +83,7 @@ With the server running: `node tools/browser_test.mjs URL [seconds] [cpu slowdow
 | Soldiers too accurate | `err` in `_shoot` | `game/core/foe.gd` |
 | Soldiers notice you too soon | `k` in `_sense` | `game/core/foe.gd` |
 | Too many shoot at once | `squad.shooters` in `_send` | `game/client/fight.gd` |
+| Market stalls break too soon or too late | `HEALTH`, in bullets | `game/client/stall.gd` |
 | Plans too similar | `PLANS` weights | `game/core/squad.gd` |
 | Mission too hard or easy | `squad.spawn` numbers and `_waves` | `game/core/operation.gd` |
 | Network reacts too much or too little | limits in `answer` | `game/core/network.gd` |

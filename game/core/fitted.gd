@@ -38,11 +38,12 @@ static func concave(m: Mesh) -> ConcavePolygonShape3D:
 	c.backface_collision = true; c.set_faces(m.get_faces())
 	return c
 
-static func _add(d: Yard, s: Shape3D, at: Vector3, turn := Basis()) -> void:
+static func _add(d: Yard, s: Shape3D, at: Vector3, turn := Basis()) -> StaticBody3D:
 	var b := StaticBody3D.new()
 	var c := CollisionShape3D.new()
 	c.shape = s; b.add_child(c); b.transform = Transform3D(turn, at); b.collision_layer = Yard.SHOT_ONLY; b.collision_mask = 0
 	d.add_child(b)
+	return b
 
 static func _add_box(d: Yard, at: Vector3, size: Vector3) -> void:
 	var q := BoxShape3D.new()
@@ -55,7 +56,7 @@ static func fit(d: District) -> void:
 		for i in range(p.from, p.to): d.boxes[i].body.collision_layer = Yard.WALK_ONLY
 		if p.kind == "tree": _add(d, shape("tree"), p.at + Vector3.UP * 1.5); continue
 		var m := pose(p, _faces)
-		_add(d, shape(m[0]), p.at, m[1])
+		p.shot = _add(d, shape(m[0]), p.at, m[1])  # what bullets meet
 	for b in d.boxes:
 		var at: Vector3 = b.at - Vector3.UP * b.size.y / 2
 		var turn := Basis()

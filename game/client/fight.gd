@@ -182,7 +182,9 @@ func _fired(f: Foe, at: Vector3, _dir: Vector3) -> void:
 
 func _theirs(c: Object, at: Vector3, n: Vector3, _v: Vector3) -> void:
 	if c == body: _hurt(75.0 if at.y > shooter.cam.global_position.y - 0.10 else 42.0, squad.bullets.last.from); return
-	shooter.fx.impact(at, n, false); shooter.sfx.play_at("impact", at, 1.0)
+	shooter.fx.impact(at, n, false)
+	if c.has_meta("stall"): shooter.fx.splinter(at, n)
+	shooter.sfx.play_at("wood" if c.has_meta("stall") else "impact", at, 1.0)
 
 func _near(a: Vector3, b: Vector3, bullet: Dictionary) -> void:
 	if dead or bullet.has("heard"): return
