@@ -77,7 +77,8 @@ func _go() -> void:
 	for k in worst: check("%s: %% stopped by air, let through, over 6 cm off" % k, worst[k].max() <= 6.0, worst[k])
 	# --- Soldiers, in every pose
 	var sq := Squad.new(d); root.add_child(sq)
-	var view := FoeView.new(Sfx.new()); root.add_child(view)
+	var sounds := Sfx.new(); root.add_child(sounds)
+	var view := FoeView.new(sounds); root.add_child(view)
 	for pose in [["standing", 0, 0.0, 0.0], ["aiming", 1, 0.0, 0.0], ["walking", 0, 1.5, 0.0], ["running", 0, 4.2, 0.0], ["hiding", 0, 0.0, 1.0]]:
 		var f := Foe.new(sq, 0, Vector3(300, 0, 0)); f.yaw = 0.0
 		view.wear(f); f.aiming = pose[1] == 1; f.speed = pose[2]; f.low = pose[3]
@@ -97,11 +98,12 @@ func _go() -> void:
 	var s := Scout.new(sq, Vector3(320, 4, 0)); s.body.position = s.pos
 	var n: Node3D = load("res://content/drone/drone.glb").instantiate()
 	var o1 := drawn(n.find_child("body").mesh.get_faces(), Transform3D(Basis(), s.pos)); var blades := []
+	n.free()
 	var disc := CylinderMesh.new(); disc.top_radius = 0.14; disc.bottom_radius = 0.14; disc.height = 0.02  # what turning blades look like
 	for r in Scout.ROTORS: blades.append(drawn(disc.get_faces(), Transform3D(Basis(), s.pos + r + Vector3(0, 0.02, 0))))
 	await physics_frame; await physics_frame
 	var g := grid(s.pos, Vector3(0.5, 0.25, 0.5), 4); check("drone: % stopped by air, let through", g[0] <= 45.0 and g[1] <= 12.0, g.slice(0, 2))
-	var gun := Sentry.new(sq, Vector3(340, 0, 0), 0.7, 0); var gv := SentryView.new(Sfx.new()); root.add_child(gv); gv.wear(gun); gv.update(DT)
+	var gun := Sentry.new(sq, Vector3(340, 0, 0), 0.7, 0); var gv := SentryView.new(sounds); root.add_child(gv); gv.wear(gun); gv.update(DT)
 	var o2 := drawn(gv.find_child("base", true, false).mesh.get_faces(), Transform3D(Basis(), gun.pos)); var o3 := drawn(gv._head.find_child("head", true, false).mesh.get_faces(), gv._head.global_transform)
 	await physics_frame; await physics_frame
 	g = grid(gun.pos + Vector3(0, 0.75, 0), Vector3(0.9, 0.8, 0.9), 4); check("sentry: % stopped by air, let through, off", g.max() <= 3.0, g)
