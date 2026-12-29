@@ -4,8 +4,8 @@ Naming chunks after "bake" re-bakes only those, which is much quicker for small 
 Blender axes: X east, Y north, Z up. Units are metres."""
 import bpy, numpy as np, math, os, sys, json
 from mathutils import Vector, Matrix
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import sandbags; TEX = os.path.abspath(HERE + '/../../game/content/textures')
-OUT = os.path.abspath(HERE + '/../../game/content/street'); BUILD = os.path.abspath(HERE + '/../build')
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import sandbags; TEX = os.path.abspath(HERE + '/../../content/textures')
+OUT = os.path.abspath(HERE + '/../../content/street'); BUILD = os.path.abspath(HERE + '/../build')
 MODE = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'preview'
 ONLY = sys.argv[sys.argv.index('--') + 2:] if '--' in sys.argv else []
 R = np.random.default_rng(9)

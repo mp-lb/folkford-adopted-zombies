@@ -9,7 +9,7 @@ import street as st, sandbags
 from street import Chunk, WHITE
 MODE = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'preview'
 ONLY = sys.argv[-1] if sys.argv[-1].startswith('ao_') else ''   # bake one sheet again: -- bake ao_kit
-OUT = os.path.abspath(st.HERE + '/../../game/content/district'); BUILD = st.BUILD
+OUT = os.path.abspath(st.HERE + '/../../content/district'); BUILD = st.BUILD
 R = st.R = np.random.default_rng(21); W = (.86, .88, .90)
 full_window = st.window
 def window(c, x0, x1, z0, z1, style, trim, frame):

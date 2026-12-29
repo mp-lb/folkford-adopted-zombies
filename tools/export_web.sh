@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 WEB="${WEB:-web}"  # another name keeps a build apart from the one being played
 mkdir -p "dist/$WEB"
-"$GODOT" --headless --path game --export-"${1:-release}" Web "../dist/$WEB/index.html"
+"$GODOT" --headless --path godot --export-"${1:-release}" Web "../dist/$WEB/index.html"
 cd "dist/$WEB"
 for f in index.wasm index.pck index.js; do
   sum="$(shasum -a 256 "$f" | cut -c1-64)-${FAST:-0}"

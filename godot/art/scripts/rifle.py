@@ -5,7 +5,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import street as st, actor as ac
 st.MATS += [m for m in ('gunmetal', 'polymer', 'cloth', 'lens') if m not in st.MATS]; st.TILE.update(gunmetal=.25, polymer=.25, cloth=.30, lens=1.)
-OUT = ac.ROOT + '/game/content/rifle'; ac.fresh()
+OUT = ac.ROOT + '/content/rifle'; ac.fresh()
 STEEL, POLY, BRASS, GLOVE, PALM, SLEEVE = (.315, .32, .325), (.29, .295, .275), (.80, .62, .30), (.40, .375, .32), (.255, .245, .225), (.36, .375, .295)
 def B(c, lo, hi, mat, t, ch=.003, wear=1.): c.box(lo, hi, mat, t, ch)   # worn edges are painted on
 def mirror(f):

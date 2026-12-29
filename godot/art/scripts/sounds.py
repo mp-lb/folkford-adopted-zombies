@@ -1,6 +1,6 @@
 """Synthesises every sound effect. Run: blender -b --factory-startup -P sounds.py"""
 import numpy as np, wave, os
-OUT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../../game/content/audio'); SR = 44100; R = np.random.default_rng(5)
+OUT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../../content/audio'); SR = 44100; R = np.random.default_rng(5)
 T = lambda s: np.arange(int(s * SR)) / SR
 def band(x, lo=0, hi=22050, soft=.3):
     f = np.fft.rfftfreq(len(x), 1 / SR); g = 1 / (1 + (f / max(hi, 1)) ** (2 / soft)); g *= 1 / (1 + (max(lo, 1e-3) / np.maximum(f, 1e-3)) ** (2 / soft)); return np.fft.irfft(np.fft.rfft(x) * g, len(x))

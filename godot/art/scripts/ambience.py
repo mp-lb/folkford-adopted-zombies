@@ -1,7 +1,7 @@
 """Synthesises the street's and shops' own sounds. Run: blender -b --factory-startup -P ambience.py
 Kept apart from sounds.py, so that the weapons never change when the street does. Beds and hums are built to loop without a seam."""
 import numpy as np, wave, os
-OUT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../../game/content/audio'); R = np.random.default_rng(11); SR = 44100
+OUT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../../content/audio'); R = np.random.default_rng(11); SR = 44100
 def T(s): return np.arange(int(s * SR)) / SR
 def env(x, L, lo, hi, soft=.3):
     f = np.fft.rfftfreq(len(x), 1 / SR); g = 1 / (1 + (f / hi) ** (2 / soft)) / (1 + (lo / np.maximum(f, 1e-3)) ** (2 / soft)); return np.fft.irfft(np.fft.rfft(x) * g, len(x))

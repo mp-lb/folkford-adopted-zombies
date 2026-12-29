@@ -142,7 +142,7 @@ def bake(obs, folder, size, uv='UVMap', kinds=None, apart=False, lossy='', half=
 def settings(png, lossy=False):
     """Godot import settings: compressed for the graphics card, with smaller copies for distance."""
     if os.path.exists(png + '.import'): return
-    t = open(ROOT + '/game/content/textures/cloth_a.png.import').read(); a, b = t.index('[deps]'), t.index('[params]'); t = t.replace('compress/mode=2', 'compress/mode=1').replace('compress/lossy_quality=0.8', f'compress/lossy_quality={.75 if png.endswith("_n.png") else .88}') if lossy else t; open(png + '.import', 'w').write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://' + os.path.relpath(png, ROOT + '/game') + '"\n\n' + t[b:])
+    t = open(ROOT + '/content/textures/cloth_a.png.import').read(); a, b = t.index('[deps]'), t.index('[params]'); t = t.replace('compress/mode=2', 'compress/mode=1').replace('compress/lossy_quality=0.8', f'compress/lossy_quality={.75 if png.endswith("_n.png") else .88}') if lossy else t; open(png + '.import', 'w').write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://' + os.path.relpath(png, ROOT) + '"\n\n' + t[b:])
 def one_material(obs, name, glow=False):
     """After baking: everything on one material, so a figure is drawn in one go. The vertex colour now marks white armour (red) and lamps (green). glow: lamps stay a surface of their own."""
     m = bpy.data.materials.new(name)

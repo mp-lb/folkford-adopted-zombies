@@ -1,11 +1,11 @@
 """Builds the masked collaborator soldier with a skeleton and a walk loop. Run: blender -b --factory-startup -P soldier.py [-- FOLDER for a quick look]
-Faces +Y in Blender, which is -Z (forward) in Godot. The shape must stay inside the hit boxes in game/core/foe.gd."""
+Faces +Y in Blender, which is -Z (forward) in Godot. The shape must stay inside the hit boxes in godot/core/foe.gd."""
 import bpy, math, os, sys
 from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import street as st, actor as ac
 from actor import ss, plate, crumple
-OUT = ac.ROOT + '/game/content/soldier'; SIZE = 1024
+OUT = ac.ROOT + '/content/soldier'; SIZE = 1024
 ac.fresh(); S = bpy.context.scene; S.render.fps = 30
 c = st.Chunk('soldier'); W = []   # W: weight function per vertex range
 def part(fn, w, shape=None):
@@ -82,7 +82,7 @@ def face():
     [box((-.016, .128, 1.586 + .011 * i), (.016, .1385 - .002 * (2 - i), 1.591 + .011 * i), 'dark', RUBBER) for i in range(3)]
     box((-.034, -.146, 1.668), (.034, -.120, 1.728), 'dark', RUBBER, .006); box((-.020, .098, 1.780), (.020, .118, 1.806), 'dark', RUBBER, .003)
 part(face, head)
-# Arms hold the rifle. In life they and the rifle ride on the chest; their own bones only move when a dead soldier drops it (game/client/ragdoll.gd)
+# Arms hold the rifle. In life they and the rifle ride on the chest; their own bones only move when a dead soldier drops it (godot/client/ragdoll.gd)
 ARMS = {'R': ((.212, -.012, 1.405), (.300, .015, 1.135), (.118, .205, 1.135)), 'L': ((-.212, -.012, 1.405), (-.262, .180, 1.165), (-.040, .400, 1.168))}
 def sleeve(s):   # the elbow bends over a hand's breadth
     sh, el, ha = map(Vector, ARMS[s]); d = ((el - sh).normalized() + (ha - el).normalized()).normalized()

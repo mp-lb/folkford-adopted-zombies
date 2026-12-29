@@ -1,6 +1,6 @@
 """Renders the poster and shop sign atlas, and the transparent graffiti stencil."""
 import bpy, os, math
-OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../game/content/textures'))
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../content/textures'))
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene
 S.render.engine = 'BLENDER_EEVEE'; S.view_settings.view_transform = 'Standard'
 S.world = bpy.data.worlds.new('w')

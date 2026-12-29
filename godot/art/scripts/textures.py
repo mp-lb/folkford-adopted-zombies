@@ -2,7 +2,7 @@
 Outputs NAME_a (albedo), NAME_n (normal, OpenGL) and NAME_o (R=AO, G=roughness, B=tint mask)."""
 import bpy, numpy as np, os, sys
 ONLY = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []   # names to regenerate, or all
-OUT = os.path.join(os.path.dirname(__file__), '../../game/content/textures')
+OUT = os.path.join(os.path.dirname(__file__), '../../content/textures')
 N = 1024
 yy, xx = np.mgrid[0:N, 0:N] / N
 

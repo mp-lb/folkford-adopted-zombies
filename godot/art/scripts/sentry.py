@@ -1,9 +1,9 @@
 """Builds the network's sentry gun. Run: blender -b --factory-startup -P sentry.py [-- FOLDER for a quick look]
-Faces +Y in Blender, -Z in Godot. Objects: base (feet and column), head (turns about its own origin, 1.05 m up). Hit boxes are in game/core/sentry.gd."""
+Faces +Y in Blender, -Z in Godot. Objects: base (feet and column), head (turns about its own origin, 1.05 m up). Hit boxes are in godot/core/sentry.gd."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import street as st, actor as ac
-OUT = ac.ROOT + '/game/content/sentry'; ac.fresh()
+OUT = ac.ROOT + '/content/sentry'; ac.fresh()
 WHITE, GREY, BLACK, RUBBER, GUN = (.82, .84, .84), (.48, .51, .52), (.20, .205, .21), (.13, .13, .135), (.25, .255, .26)
 b = st.Chunk('base')
 for k in range(3):   # legs: two bars, a brace with a piston, a hinged foot bolted to the ground

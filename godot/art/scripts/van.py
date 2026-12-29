@@ -1,7 +1,7 @@
 """Models the panel van, with the same tools and colour sheet as the cars, and writes art/cars/car-van.glb. Run cars.py afterwards.
 Run: blender -b --factory-startup -P van.py [-- FOLDER for a quick look]
 The tools and the sheet are in carkit.
-It must fit the box in game/core/yard.gd: 4.6 m long, 1.8 m wide and 2.1 m high, give or take a bumper."""
+It must fit the box in godot/core/yard.gd: 4.6 m long, 1.8 m wide and 2.1 m high, give or take a bumper."""
 import bmesh, bpy, importlib.util, math, os, sys
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.abspath(HERE + '/../cars/car-van.glb')

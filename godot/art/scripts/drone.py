@@ -3,7 +3,7 @@ Faces +Y in Blender, which is -Z (forward) in Godot. Objects: body, rotor (one r
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import street as st, actor as ac
-OUT = ac.ROOT + '/game/content/drone'; ac.fresh()
+OUT = ac.ROOT + '/content/drone'; ac.fresh()
 WHITE, GREY, BLACK, RUBBER = (.84, .86, .86), (.48, .51, .52), (.20, .205, .21), (.12, .12, .125)
 c = st.Chunk('body'); up = (0, 1, 0); L = c.loft; T = c.tube; B = c.box
 # Hull: a grey tray below, a white shell above that overhangs it, a black spine with the battery

@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 mkdir -p dist/playtest
-"$GODOT" --headless --path game --export-release Web ../dist/playtest/index.html > dist/playtest.log 2>&1 || { cat dist/playtest.log; exit 1; }
+"$GODOT" --headless --path godot --export-release Web ../dist/playtest/index.html > dist/playtest.log 2>&1 || { cat dist/playtest.log; exit 1; }
 sed -i '' 's|<title>.*</title>|<title>Prototype</title>|' dist/playtest/index.html
 rm -f dist/playtest.zip
 cd dist/playtest

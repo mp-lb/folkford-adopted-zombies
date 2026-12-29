@@ -7,7 +7,7 @@ import bpy, os, sys
 import math
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-HERE = os.path.dirname(os.path.abspath(__file__)); SRC = HERE + '/../cars'; OUT = os.path.abspath(HERE + '/../../game/content/district'); BUILD = HERE + '/../build'
+HERE = os.path.dirname(os.path.abspath(__file__)); SRC = HERE + '/../cars'; OUT = os.path.abspath(HERE + '/../../content/district'); BUILD = HERE + '/../build'
 NAMES = ['sedan', 'stationwagon', 'hatchback', 'suv', 'sports', 'taxi', 'police', 'van']
 NEAR = 12000  # triangles close by; with fewer the wheels turn lumpy
 FAR = 3400    # at most, further off

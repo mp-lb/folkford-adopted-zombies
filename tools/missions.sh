@@ -1,8 +1,8 @@
 #!/bin/bash
 # Simulates 24 missions with six different habits and checks 40 maps. Takes about 45 seconds.
 cd "$(dirname "$0")/.."; O=$(mktemp -d); G="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"; p=()
-"$G" --headless --path game -s tests/missions.gd -- maps=40 > "$O/maps" 2>&1 & p+=($!)
-for k in 0 1 2 3 4 5 6 7; do "$G" --headless --fixed-fps 60 --path game -s tests/missions.gd -- first=$((1+k*3)) count=3 > "$O/$k" 2>&1 & p+=($!); done; wait "${p[@]}"
+"$G" --headless --path godot -s tests/missions.gd -- maps=40 > "$O/maps" 2>&1 & p+=($!)
+for k in 0 1 2 3 4 5 6 7; do "$G" --headless --fixed-fps 60 --path godot -s tests/missions.gd -- first=$((1+k*3)) count=3 > "$O/$k" 2>&1 & p+=($!); done; wait "${p[@]}"
 cat "$O"/* | grep -E 'SCRIPT ERROR|res://' | sort | uniq -c | head
 cat "$O"/* | node -e '
 const L=require("fs").readFileSync(0,"utf8").split("\n"), get=k=>L.filter(l=>l.startsWith(k+" ")).map(l=>JSON.parse(l.slice(k.length+1))), maps=get("MAP"), r=get("MISSION"), n=f=>r.filter(f).length, lanes=["west","main","east"], flat=x=>x.counters.flat()

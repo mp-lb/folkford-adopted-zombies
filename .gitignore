@@ -2,3 +2,7 @@ godot/.godot/
 *.pck
 .DS_Store
 __pycache__/
+dist/
+godot/art/build/
+node_modules/
+*.blend1

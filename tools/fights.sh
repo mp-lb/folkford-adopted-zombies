@@ -1,7 +1,7 @@
 #!/bin/bash
 # Simulates 24 fights in four processes and sums them up. Takes under a minute.
 cd "$(dirname "$0")/.."; O=$(mktemp -d); p=()
-for k in 0 1 2 3; do "${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}" --headless --fixed-fps 60 --path game -s tests/fights.gd -- first=$((1+k*6)) count=6 > "$O/$k" 2>&1 & p+=($!); done; wait "${p[@]}"
+for k in 0 1 2 3; do "${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}" --headless --fixed-fps 60 --path godot -s tests/fights.gd -- first=$((1+k*6)) count=6 > "$O/$k" 2>&1 & p+=($!); done; wait "${p[@]}"
 cat "$O"/* | grep -E 'SCRIPT ERROR|res://' | sort | uniq -c | head
 cat "$O"/* | node -e '
 const r=require("fs").readFileSync(0,"utf8").split("\n").filter(l=>l.startsWith("FIGHT")).map(l=>JSON.parse(l.slice(6))), med=k=>r.map(x=>x[k]).sort((a,b)=>a-b)[r.length>>1], n=f=>r.filter(f).length

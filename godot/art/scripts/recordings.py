@@ -3,7 +3,7 @@ Originals are downloaded once into dist/recordings (not committed). ffmpeg has t
 sounds.py and ambience.py leave every sound listed in TABLE alone. Remove a line here and run them to get the generated sound back."""
 import numpy as np, wave, os, re, subprocess, sys, urllib.request, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + '/../..'); SR = 44100
-OUT = os.environ.get('AUDIO_OUT', ROOT + '/game/content/audio'); CACHE = os.environ.get('RECORDINGS', ROOT + '/dist/recordings')
+OUT = os.environ.get('AUDIO_OUT', ROOT + '/content/audio'); CACHE = os.environ.get('RECORDINGS', ROOT + '/../dist/recordings')
 IA = 'https://archive.org/download/'; DC = IA + 'Designers-Choice-Collection-'; RED = IA + 'Red_Library_'; GOLD = IA + 'GOLD_TAPE_'; SSE = IA + 'SSE_Library_'
 LIB = 'https://raw.githubusercontent.com/Robj1925/free-sfx-library/813cc8a0956de622a273504a2d173e1462894e3b/sounds/'; KEN = LIB + 'lavender-cc0-sounds/kenney_'; RUB = LIB + 'lavender-cc0-sounds/100-'
 AR = 'https://raw.githubusercontent.com/buddingmonkey/FreeFirearmsSFXLibrary/beb2f4041f3d6740fa0aeaf0e71159bd65a78c1b/Master Tracks/AR-15/D_'
