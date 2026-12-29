@@ -1,11 +1,11 @@
 """Models the panel van, with the same tools and colour sheet as the cars, and writes art/cars/car-van.glb. Run cars.py afterwards.
 Run: blender -b --factory-startup -P van.py [-- FOLDER for a quick look]
-Needs the ingameedit project beside this one (or its path in INGAMEEDIT), with its cars built once. Nothing there is changed.
+The tools and the sheet are in carkit.
 It must fit the box in game/core/yard.gd: 4.6 m long, 1.8 m wide and 2.1 m high, give or take a bumper."""
 import bmesh, bpy, importlib.util, math, os, sys
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.abspath(HERE + '/../cars/car-van.glb')
-TOOLS = os.path.join(os.environ.get('INGAMEEDIT', HERE + '/../../../ingameedit'), 'tools/library/cars')
+TOOLS = HERE + '/carkit'
 spec = importlib.util.spec_from_file_location('modeller', TOOLS + '/cars.py'); M = importlib.util.module_from_spec(spec); sys.dont_write_bytecode = True; spec.loader.exec_module(M)
 PAINT, GLASS, TRIM, PANEL = M.PAINT, M.GLASS, M.TRIM, 3   # PANEL is paint that cars.py must not simplify
 

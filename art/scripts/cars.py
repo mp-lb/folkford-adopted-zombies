@@ -1,6 +1,6 @@
 """Fits the seven modelled cars and the van in art/cars to the game: one mesh and one material each, with close-range shadow in the vertex colours.
 Run: blender -b --factory-startup -P cars.py [-- preview]
-The .glb files in art/cars are made by tools/library/cars in the ingameedit project. Copy them here again after changing them there. The van is made by van.py.
+The .glb files in art/cars are made by carkit/build.sh, and the van by van.py. Run this after either.
 Each car becomes `car_NAME` for close by, `car_NAME_far`, and `car_NAME_shade`, a plain shape inside the body that casts its shadow. It faces +X and stands on the ground, like the rest of the kit.
 Vertex colour: red is close-range shadow, green is 1 on paint, blue is 1 on glass. UVs point into cars_a.png and cars_o.png."""
 import bpy, os, sys
