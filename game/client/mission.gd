@@ -56,7 +56,7 @@ func restart() -> void:
 	squad.gun.connect(func(s, at):
 		for g in _guns: if g.sentry == s: g.flash()
 		shooter.fx.tracer(squad.bullets.live[-1], at)
-		shooter.sfx.play_at("shot", at, 4.0, 0.03, 0.72))
+		shooter.sfx.play_at("shot", at, 5.0, 0.03, 0.88))
 	life.watch(squad)
 	squad.fell.connect(func(f): op.kill(f.pos.distance_to(body.position)))
 	_furnish()

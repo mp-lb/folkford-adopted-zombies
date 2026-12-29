@@ -26,7 +26,7 @@ func _init(sounds: Sfx) -> void:
 			mi.visible = false
 	add_child(n)
 	var w: AudioStreamWAV = load("res://content/audio/drone.wav").duplicate()
-	w.loop_mode = AudioStreamWAV.LOOP_FORWARD; w.loop_begin = 0; w.loop_end = 44100
+	w.loop_mode = AudioStreamWAV.LOOP_FORWARD; w.loop_begin = 0; w.loop_end = roundi(w.get_length() * w.mix_rate)
 	_hum.stream = w; _hum.unit_size = 5.0; _hum.max_distance = 70.0; _hum.volume_db = -3.0
 	add_child(_hum)
 

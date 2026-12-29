@@ -8,7 +8,9 @@ def noise(s, lo, hi, dec, att=.0003): t = T(s); x = band(R.standard_normal(len(t
 def ring(s, fs, dec): t = T(s); return sum(a * np.sin(2 * np.pi * f * t + R.random() * 6) * np.exp(-t / (dec * d)) for f, a, d in fs)
 def add(o, x, at=0., g=1.): i = int(at * SR); n = min(len(x), len(o) - i); o[i:i + n] += x[:n] * g
 def conv(x, ir): n = len(x) + len(ir); return np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(ir, n), n)[:len(x)]
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from recordings import TABLE as RECORDED   # these are real recordings now
 def save(name, x, peak=.9, fade=.02):
+    if name in RECORDED: return
     n = int(fade * SR); x = x.copy(); x[-n:] *= np.linspace(1, 0, n); x = x / np.abs(x).max() * peak
     with wave.open(f'{OUT}/{name}.wav', 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes())
 def outdoor(L=1.5):   # walls on both sides: slaps, then a tail that loses its highs
@@ -16,10 +18,18 @@ def outdoor(L=1.5):   # walls on both sides: slaps, then a tail that loses its h
     for d, g in ((.045, .5), (.083, .42), (.131, .32), (.197, .26), (.290, .18), (.41, .12)): i = int(d * SR * R.uniform(.96, 1.04)); ir[i:i + 90] += R.standard_normal(90) * g * .22
     for lo, hi, dec, g in ((90, 500, .42, .020), (500, 2200, .26, .012), (2200, 7000, .11, .008)): x = band(R.standard_normal(len(t)), lo, hi); ir += x / x.std() * np.exp(-t / dec) * np.minimum(1, t / .05) * g
     return ir
+# The rifle: a hard, dry crack with a short punch under it. Long or loud bass turns it into a cannon.
+R = np.random.default_rng(11)   # numbers of its own, so that changing the shot changes no other sound
+def street():   # the shot between walls: quick slaps, then a thin hiss without rumble
+    L = .9; t = T(L); ir = np.zeros(len(t))
+    for d, g in ((.031, .5), (.058, .40), (.094, .30), (.150, .20), (.235, .12)): i = int(d * SR * R.uniform(.96, 1.04)); ir[i:i + 60] += R.standard_normal(60) * g * .22
+    for lo, hi, dec, g in ((300, 1000, .13, .008), (1000, 3500, .17, .012), (3500, 9000, .09, .009)): x = band(R.standard_normal(len(t)), lo, hi); ir += x / x.std() * np.exp(-t / dec) * np.minimum(1, t / .03) * g
+    return ir
 for v in range(4):
-    o = np.zeros(int(1.5 * SR)); p = R.uniform(.95, 1.05); add(o, noise(.05, 1800, 15000, .0045, .00008), 0, 1.5); add(o, noise(.2, 350, 3800 * p, .020), .0004, 1.35); add(o, noise(.4, 70, 900 * p, .055), .001, 1.5)
-    t = T(.35); add(o, np.sin(2 * np.pi * np.cumsum((50 + 125 * np.exp(-t / .022)) * p) / SR) * np.exp(-t / .075), .0005, 1.5)
-    o = np.tanh(o * 2.4) * .8; add(o, ring(.12, [(2140, .5, 1), (3370, .4, .7), (5210, .3, .5)], .016) + noise(.12, 1500, 9000, .008) * .6, .036, .10); save(f'shot{v}', np.tanh((o + conv(o, outdoor()) * .85) * 1.15), .95, .3)
+    o = np.zeros(int(1.1 * SR)); p = R.uniform(.96, 1.05); add(o, noise(.05, 2500, 16000, .0035, .00005), 0, 1.7); add(o, noise(.2, 800, 6000 * p, .013), .0003, 1.4); add(o, noise(.2, 220, 1300 * p, .018), .0008, 1.15)
+    t = T(.12); add(o, np.sin(2 * np.pi * np.cumsum((105 + 120 * np.exp(-t / .008)) * p) / SR) * np.exp(-t / .014), .0005, .55)
+    o = np.tanh(o * 1.9) * .85; add(o, ring(.12, [(2140, .5, 1), (3370, .4, .7), (5210, .3, .5)], .014) + noise(.12, 1800, 9000, .007) * .6, .034, .10); save(f'shot{v}', np.tanh(band(o + conv(o, street()) * .75, 95) * 1.1), .95, .25)
+R = np.random.default_rng(5); R.bit_generator.state = R.bit_generator.state | {'state': {'state': 288415815017226837424782479200639085413, 'inc': 233193750087604940414945475171846202189}}   # where the numbers stood before the shot had its own
 def click(fs, dec, n=.4, lo=1200, hi=9000, s=.16): return ring(s, fs, dec) + noise(s, lo, hi, .006) * n * 3
 M1, M2, M3 = [(1830, .6, 1), (2960, .5, .8), (4410, .4, .6), (6900, .2, .4)], [(940, .7, 1), (1720, .5, .8), (3150, .4, .6)], [(2650, .6, 1), (4180, .5, .7), (7300, .3, .5)]
 def seq(L, parts): o = np.zeros(int(L * SR)); [add(o, x, a, g) for a, x, g in parts]; return o

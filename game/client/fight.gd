@@ -178,7 +178,7 @@ func _cleared() -> void:
 func _fired(f: Foe, at: Vector3, _dir: Vector3) -> void:
 	for v in _views: if v.foe == f: v.flash()
 	if f.mag % 3 == 0: shooter.fx.tracer(squad.bullets.live[-1], at)
-	shooter.sfx.play_at("shot", at, 3.0, 0.03, 0.86)
+	shooter.sfx.play_at("shot", at, 5.0, 0.03, 0.97)
 
 func _theirs(c: Object, at: Vector3, n: Vector3, _v: Vector3) -> void:
 	if c == body: _hurt(75.0 if at.y > shooter.cam.global_position.y - 0.10 else 42.0, squad.bullets.last.from); return

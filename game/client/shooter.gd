@@ -95,7 +95,7 @@ func _fire(stance: int) -> void:
 	if shots % 4 == 0: fx.tracer(b, g * Viewmodel.MUZZLE)
 	var steady := 0.55 if rested else 0.82 if stance else 1.0
 	view.shot(steady)
-	sfx.play("hush" if quiet else "shot", -3.0 if quiet else -1.0, 0.025)
+	sfx.play("hush" if quiet else "shot", -3.0 if quiet else 0.0, 0.025)
 	_eject = 2
 	# The first shot jumps most, then the climb settles into something you can hold down.
 	var up := deg_to_rad(randf_range(0.50, 0.64) * (1.25 if _burst < 0.5 else 0.92)) * steady

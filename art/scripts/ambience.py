@@ -16,7 +16,9 @@ def bump(s, p=2.): return np.sin(np.linspace(0, np.pi, int(s * SR))) ** p
 def far(x, L, hi, wet=1.):
     """Heard from streets away: dull, and smeared by the houses between."""
     n = int(L * SR); t = np.arange(n) / SR; ir = R.standard_normal(n) * np.exp(-t / (L / 5)) * np.minimum(1, t / .02); m = len(x) + n; y = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(ir, m), m); y /= np.abs(y).max(); d = np.zeros(m); d[:len(x)] = x / np.abs(x).max(); y = y * wet + d * (1 - wet); f = np.fft.rfftfreq(m, 1 / SR); return np.fft.irfft(np.fft.rfft(y) / (1 + (f / hi) ** 4), m)
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from recordings import TABLE as RECORDED   # these are real recordings now
 def save(name, x, peak, loop=False, sr=22050):
+    if name in RECORDED: return
     if not loop: x = x.copy(); n = int(.03 * SR); x[-n:] *= np.linspace(1, 0, n)
     if sr != SR:   # halve the rate by cutting the spectrum, which keeps loops seamless
         m = len(x) // 2 * 2; X = np.fft.rfft(x[:m]); x = np.fft.irfft(X[:m // 4 + 1], m // 2)
