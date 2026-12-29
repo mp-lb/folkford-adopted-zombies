@@ -50,11 +50,13 @@ func _stream(n: String) -> AudioStream:
 	return _cache[n]
 
 func play(n: String, db := 0.0, spread := 0.03) -> void:
+	if DisplayServer.get_name() == "headless": return
 	var p := _flat[_i]
 	_i = (_i + 1) % _flat.size()
 	p.stream = _stream(n); p.volume_db = db; p.pitch_scale = randf_range(1.0 - spread, 1.0 + spread); p.play()
 
 func play_at(n: String, at: Vector3, db := 0.0, spread := 0.04, pitch := 1.0) -> void:
+	if DisplayServer.get_name() == "headless": return
 	var ear := get_viewport().get_camera_3d().global_position
 	_late.append([Time.get_ticks_msec() + at.distance_to(ear) / 0.343, n, at, db, spread, pitch])
 

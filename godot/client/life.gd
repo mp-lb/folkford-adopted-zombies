@@ -220,6 +220,7 @@ func _make_dust() -> void:
 # --- Sound
 
 func _make_sounds() -> void:
+	if DisplayServer.get_name() == "headless": return
 	for n in Sfx.LOOPS: _sfx.loop(n)  # decoded now, not when somebody walks up to one
 	for n in ["bed_wind", "bed_city", "bed_room"]:
 		var p := AudioStreamPlayer.new()
@@ -248,6 +249,7 @@ func _around(ear: Vector3, r: float, y: float) -> Vector3:
 	return Vector3(ear.x + cos(a) * r, y, ear.z + sin(a) * r)
 
 func _listen(dt: float, ear: Vector3) -> void:
+	if DisplayServer.get_name() == "headless": return
 	var out := 1.0 - _inside
 	_beds.bed_wind.volume_db = linear_to_db(maxf((0.018 + 0.060 * gust * gust) * lerpf(0.30, 1.0, out), 0.001))
 	_beds.bed_wind.pitch_scale = 0.92 + gust * 0.16
