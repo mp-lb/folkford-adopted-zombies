@@ -19,7 +19,8 @@ func _go() -> void:
 	seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 1)
 	root.add_child(Camera3D.new())
 	box(Vector3(0, -0.5, 0), Vector3(200, 1, 200))
-	var sq := Squad.new(Yard.new()); root.add_child(sq)
+	var yard := Yard.new(); root.add_child(yard)
+	var sq := Squad.new(yard); root.add_child(sq)
 	var sfx := Sfx.new(); root.add_child(sfx); sfx.underfoot = func(_p): return "step"
 	var cases := []; var x := -40.0
 	for pose in [["standing", 0.0, 0.0], ["running", Foe.RUN, 0.0], ["hiding", 0.0, 1.0]]:
