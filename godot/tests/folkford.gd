@@ -10,11 +10,10 @@ func check_play() -> void:
 	scene.framed = true
 	scene.hud.deploy.emit()
 	await physics_frame
-	var drag := InputEventMouseMotion.new()
-	drag.button_mask = MOUSE_BUTTON_MASK_RIGHT
-	drag.relative = Vector2(50, 0)
+	var move := InputEventMouseMotion.new()  # no button held
+	move.relative = Vector2(50, 0)
 	var before: float = scene.yaw
-	scene._input(drag)
+	scene._input(move)
 	if not scene.playing or is_equal_approx(before, scene.yaw):
 		quit(1)
 		return
@@ -26,4 +25,19 @@ func check_play() -> void:
 		quit(1)
 		return
 	scene.hud.deploy.emit()
-	quit(0 if scene.playing else 1)
+	if not scene.playing:
+		quit(1)
+		return
+	# Capture worked before but is refused now: one click may be spent asking, the next must fire.
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	scene.can_capture = true
+	for fires in [false, true]:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		scene.armed = true
+		scene._input(click)
+		if scene.armed != fires:
+			quit(1)
+			return
+	quit()

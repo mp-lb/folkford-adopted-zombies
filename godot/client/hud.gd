@@ -92,7 +92,7 @@ func _ready() -> void:
 	_shop.offset_left = -470; _shop.offset_right = -72; _shop.offset_top = -190
 	_shop.mouse_filter = Control.MOUSE_FILTER_IGNORE; _shop.add_theme_constant_override("separation", 8); _shop.visible = false
 	menu.add_child(_shop)
-	menu.gui_input.connect(func(e: InputEvent): if e is InputEventMouseButton and e.pressed: deploy.emit())
+	menu.gui_input.connect(func(e: InputEvent): if e is InputEventMouseButton and e.pressed and e.button_index <= MOUSE_BUTTON_RIGHT: deploy.emit())
 
 ## All from 0 to 1: lasting wounds, the shock of a fresh hit, and suppression.
 func wounds(hurt: float, pain: float, pressure: float) -> void:

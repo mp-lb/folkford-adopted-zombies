@@ -2,7 +2,7 @@ extends Node3D
 ## Player, camera and maps. URL options: map (mission, yard, range or street), seed (repeats one yard), patrol (starts at that one), lineup (soldier poses), falls (soldiers dying over and over), empty (a mission town without soldiers), leg (starts the mission at 1 the core or 2 the charge), safe, menu, room, lat, loss, bot, cam, stats, shove, test.
 
 const CAMS := [[Vector3(1.6, 1.65, 23), Vector3(0.6, 3.0, 0)], [Vector3(-5.6, 1.75, 7.2), Vector3(9, 4.2, -9)], [Vector3(-2.6, 1.5, 4.6), Vector3(1.2, 1.1, -6)], [Vector3(6.2, 1.75, 5.5), Vector3(-10, 3.0, -3)]]
-const MENU := """Click to deploy · Drag or use arrows to look
+const MENU := """Click to deploy · Move the mouse to look
 
 Left mouse  fire            Right mouse  aim
 R  reload   (twice quickly: drop the magazine)
@@ -11,11 +11,20 @@ WASD  move                  Shift  sprint, or hold breath while aiming
 C  crouch   Z  prone        Q  E  lean
 F  supplies, or hold to work    H  dress a wound
 Tab  show the objective     -  =  mouse speed (%.1f)
-F3  stats                   Esc  pause
+F3  stats                   Esc  pause and free the mouse
+Arrow keys  look around while the mouse is free
 
 Go to:  1  Mission   2  Yard   3  Firing range   4  Street"""
 const MAPS := {KEY_1: "mission", KEY_2: "yard", KEY_3: "range", KEY_4: "street"}
 const TITLES := {mission = "CUT THE SIGNAL", yard = "THE YARD", range = "FIRING RANGE", street = "DISTRICT 9"}
+const LOOK := [
+	{id = "look.speed", group = "Look", label = "Mouse look speed", type = "number", min = 0.1, max = 5.0, step = 0.1, default = 1.0},
+	{id = "look.vertical", group = "Look", label = "Up and down look speed", type = "number", min = 0.1, max = 3.0, step = 0.1, default = 1.0},
+	{id = "look.aim", group = "Look", label = "Look speed while aiming", type = "number", min = 0.1, max = 3.0, step = 0.1, default = 1.0},
+	{id = "look.invert", group = "Look", label = "Invert mouse up and down", type = "boolean", default = false},
+	{id = "look.arrows", group = "Look", label = "Arrow key turn speed", type = "number", min = 0.0, max = 6.0, step = 0.1, default = 2.0}]
+static var declared := false  # declaring again would reset the player's edits
+static var can_capture := false  # the last capture was granted, so the next request is likely to work
 static var next_map := ""  # chosen in the menu, kept while the scene reloads
 const KEYS := {KEY_R: "reload", KEY_T: "check", KEY_B: "mode", KEY_F: "refill", KEY_H: "dress"}
 const BOT_PATH := [Vector2(0, 14), Vector2(5.9, 8), Vector2(2, -3), Vector2(-7, 0), Vector2(-2.6, 9)]
@@ -60,9 +69,12 @@ var mouse_speed := 1.0
 var _eye := []
 var web := OS.has_feature("web")
 var framed := false
+var scripted := false  # a bot, fixed camera or test plays, so the mouse stays free
+var _told := []
 
 func _ready() -> void:
 	Folkford.loading_start("Zombie")
+	if not declared: declared = true; Folkford.define_parameters(LOOK)
 	var browser = Folkford.host()
 	framed = browser != null and (browser.folkfordSignal != null or str(browser.location.protocol) == "about:")
 	if framed: web = false
@@ -119,17 +131,25 @@ func _ready() -> void:
 	if cfg.load("user://settings.cfg") == OK: mouse_speed = cfg.get_value("mouse", "speed", 1.0)
 	hud.stats.visible = opt.has("stats")
 	hud.deploy.connect(func():
+		_capture()
 		playing = true; hud.menu.visible = false
 		if fight and (fight.dead or fight.finished): _again()
-		elif fight: fight.fit()
-		if not framed: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
-	if (opt.has("bot") or opt.has("cam") or opt.has("test")) and not opt.has("menu"): playing = true; hud.menu.visible = false
+		elif fight: fight.fit())
+	scripted = (opt.has("bot") or opt.has("cam") or opt.has("test")) and not opt.has("menu")
+	if scripted: playing = true; hud.menu.visible = false
 	else:
 		hud.show_menu(TITLES[map], MENU % mouse_speed)
 		if fight is Mission: hud.shop(fight.kit)
 	if opt.has("room"): _connect(opt.room)
+	Folkford.expose({"scenes": MAPS.values(), "scene": map})
 	Folkford.scene_enter(map)
 	Folkford.loading_complete()
+
+## Call from a click: browsers only grant capture during one. Browsers can drop it by themselves, so clear the old mode first or the request may be skipped.
+func _capture() -> void:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: return
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _release() -> void: playing = false; had_mouse = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -185,10 +205,18 @@ func _on_packet(data: PackedByteArray) -> void:
 		prev_pos += body.position - before
 
 func _input(e: InputEvent) -> void:
-	# Without capture, dragging still turns the view.
-	if e is InputEventMouseMotion and playing and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or e.button_mask):
+	# Moving the mouse turns the view even while the browser withholds capture.
+	if e is InputEventMouseMotion and playing and (not scripted or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or e.button_mask):
 		var k := 0.0021 * mouse_speed * tan(deg_to_rad(cam.fov / 2)) / tan(deg_to_rad(34.0))
-		_turn(-e.relative * k)
+		k *= float(Folkford.parameter("look.speed", 1.0))
+		if inp.get("aim", false): k *= float(Folkford.parameter("look.aim", 1.0))
+		var up := float(Folkford.parameter("look.vertical", 1.0)) * (-1.0 if Folkford.parameter("look.invert", false) else 1.0)
+		_turn(-e.relative * Vector2(k, k * up))
+	elif e is InputEventMouseButton and e.pressed and e.button_index <= MOUSE_BUTTON_RIGHT and playing and not scripted and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		# Browsers refuse capture for about a second after Esc, so any later click asks again.
+		# The click that takes the mouse back must not fire. If it is refused, the next click fires as usual.
+		if can_capture: armed = false; can_capture = false
+		_capture()
 	elif e is InputEventKey and e.pressed and not e.echo:
 		var k: Key = e.physical_keycode
 		if playing and k == KEY_ESCAPE:
@@ -266,7 +294,7 @@ func _physics_process(_dt: float) -> void:
 	_read()
 	if playing and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		var turn := Vector2(float(Input.is_physical_key_pressed(KEY_LEFT)) - float(Input.is_physical_key_pressed(KEY_RIGHT)), float(Input.is_physical_key_pressed(KEY_UP)) - float(Input.is_physical_key_pressed(KEY_DOWN)))
-		if turn != Vector2.ZERO: _turn(turn.normalized() * _dt * mouse_speed * (0.7 if inp.aim else 2.0))
+		if turn != Vector2.ZERO: _turn(turn.normalized() * _dt * mouse_speed * float(Folkford.parameter("look.arrows", 2.0)) * (0.35 if inp.aim else 1.0))
 	if fight:
 		if not playing: prev_pos = body.position; fight.squad.settle(); taps.clear(); return  # paused
 		if fight.dead or fight.finished: inp.merge({trigger = false, aim = false, x = 0.0, y = 0.0, lean = 0.0, shift = false}, true); taps.clear()
@@ -297,9 +325,15 @@ func _physics_process(_dt: float) -> void:
 func _process(dt: float) -> void:
 	hud.reveal(not fight or fight.lit(), dt)
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	if playing and captured: had_mouse = true
+	if playing and captured: had_mouse = true; can_capture = true
 	elif playing and had_mouse:
-		playing = false; had_mouse = false; hud.show_menu("PAUSED", MENU % mouse_speed)
+		_release()
+		hud.show_menu("PAUSED", MENU % mouse_speed)
+	if _told != [captured, mouse_speed]:
+		_told = [captured, mouse_speed]
+		Folkford.expose({"values": [
+			{"id": "mouse_captured", "group": "Controls", "label": "Mouse captured", "value": captured},
+			{"id": "mouse_speed", "group": "Controls", "label": "Saved mouse speed", "value": mouse_speed}]})
 	var t := Time.get_ticks_msec() / 1000.0
 	var view := pred.sample() if pred else {}
 	for i in men.size():
